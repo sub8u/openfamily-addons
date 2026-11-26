@@ -17,7 +17,7 @@
 //   DIGEST_FORCE=1     send now, whatever the hour
 //   DIGEST_DRY_RUN=1   print the digest instead of sending it
 //
-// Tested with OpenFamily v1.9.x. Notification text is in English.
+// Tested with OpenFamily v1.9 to v2.3. Notification text is in English.
 'use strict';
 
 const { Pool, types } = require('pg');
@@ -97,8 +97,7 @@ async function main() {
 
             // Today's events, including recurring ones.
             const rows = await q(
-                `SELECT id, user_id, title, start_time, end_time, is_all_day, family_member_ids,
-                        recurrence_frequency, recurrence_interval, recurrence_until
+                `SELECT * -- every column, so newer recurrence options (e.g. recurrence_weekdays) reach the expander
                  FROM appointments
                  WHERE user_id = $1 AND start_time <= $3
                    AND ((recurrence_frequency = 'none' AND COALESCE(end_time, start_time) >= $2)
